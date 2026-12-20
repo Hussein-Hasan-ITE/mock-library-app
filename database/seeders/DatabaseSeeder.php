@@ -2,24 +2,27 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Runs all seeders: php artisan db:seed
+ *
+ * Every seeder here is safe to run many times (it never creates
+ * duplicates), because the Docker container runs it on every start.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            OwnerSeeder::class,     // US-03: the single owner account
+            CategorySeeder::class,  // US-05: default categories
         ]);
+
+        // Sample books and a sample borrower make the API easy to try in
+        // Postman. Only for local development, never in production.
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }
