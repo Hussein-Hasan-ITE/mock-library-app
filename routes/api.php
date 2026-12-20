@@ -60,6 +60,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/books/{book}', [BookController::class, 'update']);   // US-06
 
         Route::prefix('dashboard')->group(function () {
+            Route::get('/orders', [DashboardOrderController::class, 'index']);          // US-12
+            Route::get('/orders/unseen', [DashboardOrderController::class, 'unseen']);  // US-15
+            Route::get('/orders/{order}', [DashboardOrderController::class, 'show']);   // US-12, US-15
+            Route::patch('/orders/{order}/status', [DashboardOrderController::class, 'updateStatus']);                 // US-12
+            Route::patch('/orders/{order}/payment-status', [DashboardOrderController::class, 'updatePaymentStatus']); // US-12
+            Route::post('/orders/{order}/books/{book}/return', [DashboardOrderController::class, 'returnBook']);      // US-13
 
         });
     });
