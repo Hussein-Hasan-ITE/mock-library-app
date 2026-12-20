@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Shell scripts must keep Linux line endings, even on Windows.
+*.sh text eol=lf
