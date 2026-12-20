@@ -42,7 +42,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // ---------- Borrower only (mobile app) ----------
     Route::middleware('role:borrower')->group(function () {
 
+        Route::get('/cart', [CartController::class, 'index']);                 // US-10
+        Route::post('/cart', [CartController::class, 'store']);                // US-10
+        Route::delete('/cart/{book}', [CartController::class, 'destroy']);     // US-10
 
+        Route::get('/orders', [OrderController::class, 'index']);              // US-11
+        Route::post('/orders', [OrderController::class, 'store']);             // US-10
+        Route::get('/orders/{order}', [OrderController::class, 'show']);       // US-11
 
 
     });
