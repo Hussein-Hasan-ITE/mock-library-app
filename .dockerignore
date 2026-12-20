@@ -1,0 +1,8 @@
+# Files that are not sent to Docker when building the image.
+# (The code itself reaches the container through the volume in docker-compose.yml.)
+.git
+vendor
+node_modules
+.env
+storage/logs/*
+storage/app/firebase/*

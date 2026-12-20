@@ -1,0 +1,88 @@
+# ---------------------------------------------------------------------
+# All the services of the project. Start everything with:
+#     docker compose up -d --build
+# docs/DOCKER.md explains every line.
+# ---------------------------------------------------------------------
+
+services:
+
+  # The Laravel API: http://localhost:8080
+  app:
+    build: .
+    image: library-api:dev
+    container_name: library-app
+    environment:
+      RUN_SETUP: "true"           # run docker/entrypoint.sh's setup steps
+      DB_CONNECTION: mysql
+      DB_HOST: mysql              # the service name below, NOT localhost
+      DB_PORT: 3306
+    ports:
+      - "8080:8000"               # your computer's 8080 -> the container's 8000
+    volumes:
+      - ./:/var/www/html          # your project folder, live inside the container
+    depends_on:
+      mysql:
+        condition: service_healthy  # wait until MySQL really accepts connections
+    healthcheck:
+      # Laravel's built-in /up page answers 200 when the app works.
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 600s          # the first start installs Composer packages
+    restart: unless-stopped
+
+  # Runs scheduled tasks (the daily return reminders, US-14).
+  scheduler:
+    image: library-api:dev        # the same image as "app"
+    container_name: library-scheduler
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      app:
+        condition: service_healthy  # app has installed vendor/ and migrated
+    restart: unless-stopped
+
+  # The database. From your computer: 127.0.0.1:3307
+  mysql:
+    image: mysql:8.4
+    container_name: library-mysql
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-library}
+      MYSQL_USER: ${DB_USERNAME:-library}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+      TZ: Asia/Damascus
+    ports:
+      - "3307:3306"               # 3307 because XAMPP already uses 3306
+    volumes:
+      - mysql-data:/var/lib/mysql # the data survives `docker compose down`
+    healthcheck:
+      # 127.0.0.1 (TCP) only answers once MySQL has finished its first-time setup.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # A web page to look inside the database: http://localhost:8081
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: library-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+# Named volumes are storage that Docker manages for us.
+volumes:
+  mysql-data:
