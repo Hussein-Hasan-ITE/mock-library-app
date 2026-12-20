@@ -34,6 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);   // US-02, US-03
     Route::get('/me', [AuthController::class, 'me']);
 
+    Route::get('/categories', [CategoryController::class, 'index']);                 // US-07
+    Route::get('/categories/{category}/books', [CategoryController::class, 'books']); // US-07
+    Route::get('/books', [BookController::class, 'index']);                          // US-08
+    Route::get('/books/{book}', [BookController::class, 'show']);                    // US-09
 
     // ---------- Borrower only (mobile app) ----------
     Route::middleware('role:borrower')->group(function () {
@@ -45,6 +49,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ---------- Library owner only (dashboard) ----------
     Route::middleware('role:owner')->group(function () {
+        Route::post('/categories', [CategoryController::class, 'store']); // US-05
+        Route::post('/books', [BookController::class, 'store']);          // US-04
+        Route::put('/books/{book}', [BookController::class, 'update']);   // US-06
 
         Route::prefix('dashboard')->group(function () {
 
