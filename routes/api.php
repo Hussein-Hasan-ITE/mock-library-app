@@ -51,6 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/orders', [OrderController::class, 'store']);             // US-10
         Route::get('/orders/{order}', [OrderController::class, 'show']);       // US-11
 
+        Route::get('/favorites', [FavoriteController::class, 'index']);              // US-17
+        Route::post('/favorites/{book}', [FavoriteController::class, 'store']);      // US-16
+        Route::delete('/favorites/{book}', [FavoriteController::class, 'destroy']);  // US-16, US-17
 
         Route::get('/notifications', [NotificationController::class, 'index']);                  // US-14
         Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']); // US-14
