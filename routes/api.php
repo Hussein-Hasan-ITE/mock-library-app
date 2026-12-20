@@ -41,6 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ---------- Borrower only (mobile app) ----------
     Route::middleware('role:borrower')->group(function () {
+        Route::put('/device-token', [AuthController::class, 'updateDeviceToken']); // US-14
 
         Route::get('/cart', [CartController::class, 'index']);                 // US-10
         Route::post('/cart', [CartController::class, 'store']);                // US-10
@@ -51,6 +52,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/orders/{order}', [OrderController::class, 'show']);       // US-11
 
 
+        Route::get('/notifications', [NotificationController::class, 'index']);                  // US-14
+        Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']); // US-14
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']); // US-14
+        Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']); // US-14
     });
 
     // ---------- Library owner only (dashboard) ----------
