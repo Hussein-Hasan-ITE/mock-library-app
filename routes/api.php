@@ -75,6 +75,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::patch('/orders/{order}/payment-status', [DashboardOrderController::class, 'updatePaymentStatus']); // US-12
             Route::post('/orders/{order}/books/{book}/return', [DashboardOrderController::class, 'returnBook']);      // US-13
 
+            Route::get('/reports/borrowed-books', [ReportController::class, 'borrowedBooks']); // US-19
+            Route::get('/reports/orders', [ReportController::class, 'orders']);                // US-20
         });
     });
 });
